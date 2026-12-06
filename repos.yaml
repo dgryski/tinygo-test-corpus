@@ -597,3 +597,7 @@
     - pkg: rewrite
     - pkg: symbols
     - pkg: unionfind
+- repo: google/go-querystring
+  skip: true # no Go files in root
+  subdirs:
+    - pkg: query
