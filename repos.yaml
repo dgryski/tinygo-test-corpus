@@ -419,3 +419,15 @@
   skip: true # init in http_example_test.go needs Netdev
   subdirs:
     - pkg: request
+- repo: google/licenseclassifier
+  skip: true # licenses.db is not in the repo
+  tags: safe
+  subdirs:
+    # - pkg: commentparser # missing go.sum entry for go-cmp
+    - pkg: internal/sets
+    - pkg: serializer
+    - pkg: stringclassifier
+    - pkg: stringclassifier/internal/pq
+    - pkg: stringclassifier/internal/sets
+    - pkg: stringclassifier/searchset
+    - pkg: stringclassifier/searchset/tokenizer
