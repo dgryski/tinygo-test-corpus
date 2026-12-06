@@ -415,3 +415,7 @@
       skip: ^Test$ # gocheck suite fails with no output
       skipwasi: true # int constant overflows in decode_test.go
     - pkg: pkg/yaml/formattest
+- repo: golang-jwt/jwt
+  skip: true # init in http_example_test.go needs Netdev
+  subdirs:
+    - pkg: request
