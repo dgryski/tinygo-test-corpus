@@ -431,3 +431,7 @@
     - pkg: stringclassifier/internal/sets
     - pkg: stringclassifier/searchset
     - pkg: stringclassifier/searchset/tokenizer
+- repo: google/go-units
+  skip: true # no Go files in root
+  subdirs:
+    - pkg: unit
