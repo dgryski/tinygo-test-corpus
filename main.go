@@ -28,6 +28,7 @@ func main() {
 	parallelism := flag.Int("parallel", 2, "max number of goroutines running compiler at any time")
 	wasip1 := flag.Bool("wasip1", false, "run tests on wasip1")
 	wasip2 := flag.Bool("wasip2", false, "run tests on wasip2")
+	wasip3 := flag.Bool("wasip3", false, "run tests on wasip3")
 	wizer := flag.Bool("wizer", false, "run wizer on wasi output")
 	gc := flag.String("gc", "precise", "use this garbage collector")
 	keepGoing := flag.Bool("k", false, "keep going after a failed test, logging all failures at the end")
@@ -71,6 +72,11 @@ func main() {
 
 	if *wasip2 {
 		target = "wasip2"
+		os.Setenv("WASMTIME_BACKTRACE_DETAILS", "1")
+	}
+
+	if *wasip3 {
+		target = "wasip3"
 		os.Setenv("WASMTIME_BACKTRACE_DETAILS", "1")
 	}
 
@@ -134,7 +140,7 @@ func main() {
 
 	// Commence testing logic.
 	for _, repo := range repos {
-		if (*wasip1 || *wasip2) && repo.SkipWASI == "true" && len(repo.Subdirs) == 0 {
+		if (*wasip1 || *wasip2 || *wasip3) && repo.SkipWASI == "true" && len(repo.Subdirs) == 0 {
 			log.Printf("skipping non-wasi package %v", repo.Repo)
 			continue
 		}
@@ -168,7 +174,7 @@ func main() {
 		}
 
 		for _, subdir := range dirs {
-			if (*wasip1 || *wasip2) && subdir.SkipWASI == "true" {
+			if (*wasip1 || *wasip2 || *wasip3) && subdir.SkipWASI == "true" {
 				log.Printf("skipping non-wasi package %v/%v", repo.Repo, subdir.Pkg)
 				continue
 			}
@@ -192,7 +198,7 @@ func main() {
 			if subdir.Skip != "" {
 				skips = append(skips, subdir.Skip)
 			}
-			if subdir.SkipWASI != "" && (*wasip1 || *wasip2) {
+			if subdir.SkipWASI != "" && (*wasip1 || *wasip2 || *wasip3) {
 				skips = append(skips, subdir.SkipWASI)
 			}
 			if len(skips) > 0 {
