@@ -24,6 +24,7 @@
 - repo: dgryski/go-jump
 - repo: dgryski/go-kcipher2
 - repo: dgryski/go-ketama
+- repo: dgryski/go-kll
 - repo: dgryski/go-krcrypt
 - repo: dgryski/go-linebreak
 - repo: dgryski/go-linlog
