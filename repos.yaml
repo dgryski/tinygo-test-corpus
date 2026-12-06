@@ -460,3 +460,8 @@
     - pkg: tool/logger/tests
       skipwasi: true # logrus lacks isTerminal on wasip1
     - pkg: tool/logger/types
+- repo: hashicorp/golang-lru
+  subdirs:
+    - pkg: expirable
+    - pkg: internal
+    - pkg: simplelru
