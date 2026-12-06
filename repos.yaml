@@ -602,3 +602,39 @@
   subdirs:
     - pkg: query
 - repo: google/go-dap
+- repo: cel-expr/cel-go
+  skip: true # no Go files in root
+  subdirs:
+    - pkg: cel
+      skip: Depth|^TestCustomRefValInNativeStruct$ # Depth tests crash, native struct is https://github.com/cel-expr/cel-go/issues/1700
+    - pkg: cel/async
+    - pkg: checker
+    - pkg: common
+    - pkg: common/ast
+    - pkg: common/containers
+    - pkg: common/cost
+    - pkg: common/decls
+    - pkg: common/env
+    - pkg: common/runes
+    - pkg: common/stdlib
+    - pkg: common/stdlib/bindings
+    - pkg: common/types
+      skip: TestMapEdgeCasesRemainingCoverage/valToQualifyAny_with_qualifyRawVal_==_true # https://github.com/cel-expr/cel-go/issues/1700
+    - pkg: common/types/pb
+    - pkg: conformance
+    # - pkg: conformance/policy # needs Bazel runfiles
+    - pkg: examples
+    - pkg: ext
+      skip: ^TestBlockSlotZeroAllocs$ # checks allocation counts
+    - pkg: ext/security/hmac
+    - pkg: ext/security/jwt
+    - pkg: fuzzing
+    - pkg: internal/typedef
+    - pkg: interpreter
+    - pkg: parser
+    - pkg: policy
+    - pkg: repl
+    - pkg: repl/parser
+    - pkg: test/bench
+    - pkg: tools/celtest
+    - pkg: tools/compiler
