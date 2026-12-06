@@ -579,3 +579,21 @@
 - repo: google/gonids
   subdirs:
     - pkg: cmd/rulefmt
+- repo: google/mangle
+  skip: true # no Go files in root
+  subdirs:
+    - pkg: analysis
+    - pkg: ast
+    - pkg: builtin
+    - pkg: engine
+    - pkg: examples
+    - pkg: factstore
+    - pkg: functional
+    - pkg: interpreter
+    - pkg: json2struct
+    - pkg: packages
+    - pkg: parse
+    - pkg: provenance
+    - pkg: rewrite
+    - pkg: symbols
+    - pkg: unionfind
