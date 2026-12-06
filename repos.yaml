@@ -246,6 +246,23 @@
 - repo: cloudflare/bn256
   tags: generic
 - repo: cloudflare/ahocorasick
+- repo: cloudflare/gokey
+- repo: cloudflare/pat-go
+  skip: true
+  subdirs:
+    - pkg: ecdsa
+    - pkg: ed25519
+    - pkg: ed25519/internal/edwards25519
+      skip: TestAllocations
+    - pkg: ed25519/internal/edwards25519/field
+    - pkg: quicwire
+    - pkg: tokens
+    - pkg: tokens/amortized
+    - pkg: tokens/batched
+    - pkg: tokens/private
+    - pkg: tokens/type2
+    - pkg: tokens/type3
+    - pkg: util
 - repo: google/open-location-code
   skip: true
   subdirs:
