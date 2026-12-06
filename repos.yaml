@@ -465,3 +465,92 @@
     - pkg: expirable
     - pkg: internal
     - pkg: simplelru
+- repo: luthersystems/elps
+  skip: true # root has no tests
+  tags: safe
+  stacksize: 64MB
+  subdirs:
+    - pkg: analysis
+      skip: ^(TestExpandMacroPanicIsCounted|TestConfigForFile_FilePackages|TestResolverExpansionParity|TestRepoResolverParity)$
+    - pkg: analysis/perf
+      skip: ^(TestAnalyzeFiles_Basic|TestAnalyzeFiles_Recursive|TestAnalyzeFiles_Suppressed|TestAnalyzeFiles_MultiFile)$
+    - pkg: astutil
+    # - pkg: cmd # undefined: os.Root
+    # - pkg: cmd/apibreak # undefined: os.OpenRoot
+    - pkg: cmd/benchgate
+    # - pkg: cmd/elpsvet # needs abi.Map support
+    - pkg: diagnostic
+    - pkg: elpstag
+    - pkg: elpstest
+      skip: ^(TestForkCheckMutableMapBackingOverridesNativeApproval|TestForkCheckRejectsSharedMarkerPointer|TestRunnerReportsSetupAndTeardownErrors|TestForkCheckRejectsSharedRequestNative)$
+    - pkg: elpstest/oracle
+      skip: ^TestSame$ # nil pointer dereference
+    - pkg: elpsutil
+      skip: ^(TestFileLoaderParsePanicRepeats|TestLoadersRejectNilResults|TestExpandCheckedFastPath)$
+    # - pkg: elpsvet/builtinstate # needs abi.Map support
+    # - pkg: elpsvet/idiom # needs abi.Map support
+    # - pkg: elpsvet/nativepayload # needs abi.Map support
+    # - pkg: elpsvet/ownpkg # needs abi.Map support
+    - pkg: formatter
+      skip: ^TestRepoFileRoundTrip$
+    - pkg: internal/astraw
+    - pkg: internal/codewalk
+      skip: ^TestCallsAllocations$
+    # - pkg: internal/detmath # needs abi.Map support
+    # - pkg: internal/diagnosticsource # undefined: os.Root
+    - pkg: internal/formsync
+      skip: ^(TestGrammarsAgree|TestGrammarsCoverSpecialOps)$
+    - pkg: internal/funraw
+    - pkg: internal/fuzzfp
+    - pkg: internal/fuzzgen
+    - pkg: internal/fuzzseed
+      skip: ^TestLispSourcesFound$
+    - pkg: internal/fuzzval
+    - pkg: internal/fuzzwatch
+      skip: ^(TestCheckUnderARealSchedulerStall|TestReportAtTheInstantAStallEnds|TestTheStarvationGuardCanFail)$
+    - pkg: internal/helpdoc
+    - pkg: internal/jsonraw
+    - pkg: internal/lambdalist
+    - pkg: internal/packagetable
+    # - pkg: internal/rootlibrary # undefined: os.Root
+    - pkg: internal/testdeadline
+      skip: ^(TestWatchReportsHeapGrowth|TestRunChildKillsASpin|TestGuardKillsASpin)$ # hangs or spin detection fails
+    - pkg: internal/testforms
+    # - pkg: internal/vetpolicy # needs abi.Map support
+    - pkg: lint
+    # - pkg: lisp # needs abi.Map support
+    - pkg: lisp/lisplib
+      skip: ^(TestTemplatePublicationAllocationBudget|TestTemplateForkEscapedLeafDoesNotRetainVM)$
+    - pkg: lisp/lisplib/libbase64
+    - pkg: lisp/lisplib/libelpspath
+      skip: ^(TestCyclicValueDoesNotKillTheProcess|TestCycleGuardAllocationCost|TestCopyMapWideAllocations|TestCopyGuardAllocations|TestRangePathNilAllocations|TestValidatorAllocationsDoNotScaleWithMaps|TestPathValueDepth|TestValueWalkerGoldens)$
+    - pkg: lisp/lisplib/libgolang
+    - pkg: lisp/lisplib/libhelp
+    - pkg: lisp/lisplib/libjson
+      skip: ^(TestEncodeDoesNotAllocateForCycleTracking|TestNativeTextMarshalerMatchesEncodingJSON|TestJSONValueDepth|TestJSONValueDepthRaisedLimit|TestValueWalkerPlainBytesGolden|TestNativeNilPointerBehindMarshaler|TestNativeNilPointerBehindMarshalerInLisp|TestTypedDocExamples|TestDurableClosureFramesReservedCumulatively)$|Depth # hangs, crashes or runs out of memory
+    - pkg: lisp/lisplib/libjson/typedgolden
+    - pkg: lisp/lisplib/libmath
+    - pkg: lisp/lisplib/libregexp
+    - pkg: lisp/lisplib/libschema
+      skip: ^(TestCombinatorsPropagateErrorsThatAreNotTypeFailures|TestDeepValidatorRaisesEvalNestingExceeded)$
+    - pkg: lisp/lisplib/libstring
+    - pkg: lisp/lisplib/libtesting
+      skip: ^TestSharedSuiteConcurrentDefinition$
+    - pkg: lisp/lisplib/libtime
+      skip: ^TestOwnedTimeInitializesLocalBeforeCapture$
+    - pkg: lisp/x/debugger
+      skip: ^TestFormatValueGraphDeadline$
+    - pkg: lisp/x/debugger/dapserver
+      skip: ^TestServeTCPLoop_MultipleConnections$
+    # - pkg: lisp/x/debugger/debugrepl # undefined: os.Root
+    - pkg: lisp/x/profiler
+    # - pkg: lsp # tls.Conn has no VerifyHostname
+    - pkg: lval
+    # - pkg: mcpserver # needs abi.Map support
+    - pkg: minifier
+    - pkg: parser
+    - pkg: parser/lexer
+    - pkg: parser/rdparser
+      skip: ^TestRepoSourcesHaveNoSyntheticLocations$
+    - pkg: parser/token
+    # - pkg: repl # undefined: os.Root
