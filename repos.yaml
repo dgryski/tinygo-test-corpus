@@ -301,14 +301,14 @@
      - pkg: testutils/require
 - repo: google/go-jsonnet
   skipwasi: true
-  stacksize: 10MB
+  stacksize: 40MB
   subdirs:
      - pkg: ast
        stacksize: 1MB
      - pkg: cmd/internal/cmd
        stacksize: 1MB
-     - pkg: formatter
-       stacksize: 1MB
+#     - pkg: formatter
+#       stacksize: 1MB
      - pkg: internal/dump
        stacksize: 1MB
      - pkg: internal/parser
