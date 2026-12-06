@@ -397,3 +397,4 @@
       skip: TestEmitterAllocs
 - repo: minio/minlz
   tags: "pureno noasm"
+- repo: mitchellh/mapstructure
