@@ -436,3 +436,27 @@
   subdirs:
     - pkg: unit
 - repo: facebookincubator/go-qfext
+- repo: facebookincubator/go-belt
+  tags: safe
+  subdirs:
+    - pkg: pkg/field
+    - pkg: pkg/valuesparser
+    - pkg: tool/experimental/errmon/examples
+    - pkg: tool/experimental/errmon/types
+    - pkg: tool/experimental/metrics/implementation/simplemetrics
+    # metrics/examples, prometheus, tsmetrics need runtime.MemStats fields
+    - pkg: tool/experimental/tracer/examples
+    - pkg: tool/experimental/tracer/tests
+    - pkg: tool/logger/examples
+      skipwasi: true # logrus lacks isTerminal on wasip1
+    - pkg: tool/logger/implementation/dummy
+    - pkg: tool/logger/implementation/glog
+    - pkg: tool/logger/implementation/logrus
+      skip: TestRestoreCallerHook
+      skipwasi: true # logrus lacks isTerminal on wasip1
+    - pkg: tool/logger/implementation/logrus/formatter
+      skipwasi: true # logrus lacks isTerminal on wasip1
+    - pkg: tool/logger/implementation/zap
+    - pkg: tool/logger/tests
+      skipwasi: true # logrus lacks isTerminal on wasip1
+    - pkg: tool/logger/types
