@@ -263,6 +263,7 @@
 - repo: julienschmidt/httprouter
   skip: TestPathCleanMallocs
 - repo: philhofer/fwd
+  skipwasi: TestPipeSeek
 - repo: steveyen/gtreap
 - repo: blevesearch/sear
   skipwasi: true # needs mmap-go
