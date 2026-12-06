@@ -655,3 +655,9 @@
     - pkg: test/bench
     - pkg: tools/celtest
     - pkg: tools/compiler
+- repo: RoaringBitmap/roaring
+  tags: appengine
+  subdirs:
+    - pkg: roaring64
+      skip: TestPortableEdgeMalformedFixtures|TestPortableSerializationMatchesCRoaring|TestPortableFixtureWithRunAndBitsetContainers # needs runtime.Caller
+    - pkg: BitSliceIndexing
