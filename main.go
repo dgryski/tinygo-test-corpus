@@ -34,6 +34,7 @@ func main() {
 	keepGoing := flag.Bool("k", false, "keep going after a failed test, logging all failures at the end")
 	verbose := flag.Bool("v", false, "print verbose output")
 	noUpdate := flag.Bool("no-update", false, "don't update repos")
+	compileOpts := flag.String("compile-opts", "", "extra compilation options for the compiler")
 
 	flag.Parse()
 
@@ -138,6 +139,11 @@ func main() {
 	goos.Chdir(corpusFolderName)
 	corpusDir := goos.path
 
+	var extraOpts []string
+	if *compileOpts != "" {
+		extraOpts = strings.Fields(*compileOpts)
+	}
+
 	// Commence testing logic.
 	for _, repo := range repos {
 		if (*wasip1 || *wasip2 || *wasip3) && repo.SkipWASI == "true" && len(repo.Subdirs) == 0 {
@@ -182,6 +188,9 @@ func main() {
 				goos.Chdir(subdir.Pkg)
 			}
 			cmd := []string{"test", "-target=" + target, "-gc=" + *gc, "-tags=" + tags}
+			if len(extraOpts) != 0 {
+				cmd = append(cmd, extraOpts...)
+			}
 
 			var stacksize string
 			if repo.Stacksize != "" {
