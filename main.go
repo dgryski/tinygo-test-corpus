@@ -34,6 +34,7 @@ func main() {
 	keepGoing := flag.Bool("k", false, "keep going after a failed test, logging all failures at the end")
 	verbose := flag.Bool("v", false, "print verbose output")
 	noUpdate := flag.Bool("no-update", false, "don't update repos")
+	buildOnly := flag.Bool("build", false, "only compile the test binaries (tinygo test -c), don't run them")
 	compileOpts := flag.String("compile-opts", "", "extra compilation options for the compiler")
 
 	flag.Parse()
@@ -43,7 +44,7 @@ func main() {
 		log.Fatalf("unable to load repo configuration: %v", err)
 	}
 
-	var countSubdir, countRepo, failures, pending int
+	var countSubdir, countRepo, countNoTests, failures, pending int
 	defer func() {
 		log.Printf("Finished!\n%d/%d repos tested\n%d passed subdir tests\n", countRepo, len(repos), countSubdir)
 	}()
@@ -64,6 +65,16 @@ func main() {
 		}
 		repos = filtered
 	}
+
+	var buildDir string
+	if *buildOnly {
+		buildDir, err = os.MkdirTemp("", "tinygo-corpus-build")
+		if err != nil {
+			log.Fatal("creating build output directory: ", err)
+		}
+		defer os.RemoveAll(buildDir)
+	}
+	var buildCount int
 
 	var target string
 	if *wasip1 {
@@ -107,7 +118,11 @@ func main() {
 
 	onResult := func(r result) {
 		pending--
-		if r.err != nil {
+		if r.err != nil && noTestFiles(r.output) {
+			// Nothing to test in this package. Not a failure.
+			countNoTests++
+			log.Printf("no test files: %s at dir %q", r.job.tag, r.job.dir)
+		} else if r.err != nil {
 			if r.job.fatal {
 				log.Fatalln(r.failure())
 			}
@@ -216,6 +231,12 @@ func main() {
 			if *wizer {
 				cmd = append(cmd, "-wizer-init")
 			}
+			if *buildOnly {
+				// Compile the test binary into a scratch directory and
+				// don't run it.
+				buildCount++
+				cmd = append(cmd, "-c", "-o", filepath.Join(buildDir, fmt.Sprintf("%d.test", buildCount)))
+			}
 			state.outstanding++
 			pending++
 			goos.Submit(goos.Job(repo.Repo, !*keepGoing, *verbose, *compiler, cmd...), onResult)
@@ -227,9 +248,19 @@ func main() {
 		}
 	}
 	goos.Drain(pending, onResult)
+	if countNoTests > 0 {
+		log.Printf("%d packages had no test files.", countNoTests)
+	}
 	if failures > 0 {
 		log.Fatalf("%d failures running tests.", failures)
 	}
+}
+
+// noTestFiles reports whether the output of a failed tinygo test run only says
+// that the package has no test files. With -c, tinygo reports that as an error
+// instead of the usual "[no test files]" line.
+func noTestFiles(output string) bool {
+	return strings.Contains(output, "no test files")
 }
 
 type T struct {
