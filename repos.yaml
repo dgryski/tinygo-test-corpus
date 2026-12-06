@@ -435,3 +435,4 @@
   skip: true # no Go files in root
   subdirs:
     - pkg: unit
+- repo: facebookincubator/go-qfext
