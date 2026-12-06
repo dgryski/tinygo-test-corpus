@@ -554,3 +554,8 @@
       skip: ^TestRepoSourcesHaveNoSyntheticLocations$
     - pkg: parser/token
     # - pkg: repl # undefined: os.Root
+- repo: google/safehtml
+  subdirs:
+    - pkg: internal/safehtmlutil
+    - pkg: template
+    - pkg: template/uncheckedconversions
