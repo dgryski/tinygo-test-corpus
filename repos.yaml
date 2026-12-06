@@ -398,3 +398,20 @@
 - repo: minio/minlz
   tags: "pureno noasm"
 - repo: mitchellh/mapstructure
+- repo: google/yamlfmt
+  tags: safe
+  subdirs:
+    - pkg: command
+    - pkg: formatters/basic
+    - pkg: formatters/basic/features
+    - pkg: formatters/kyaml
+    # - pkg: integrationtest/command # needs tag integration_test
+    - pkg: internal/assert
+    - pkg: internal/collections
+    - pkg: internal/gitlab
+    # - pkg: internal/jsonschema # needs abi.Map support
+    - pkg: internal/linescan
+    - pkg: pkg/yaml
+      skip: ^Test$ # gocheck suite fails with no output
+      skipwasi: true # int constant overflows in decode_test.go
+    - pkg: pkg/yaml/formattest
