@@ -559,3 +559,11 @@
     - pkg: internal/safehtmlutil
     - pkg: template
     - pkg: template/uncheckedconversions
+- repo: google/safetext
+  skip: true # no Go files in root
+  subdirs:
+    - pkg: common
+    - pkg: lockedcallbacks
+    - pkg: shsprintf
+    - pkg: shtemplate
+    - pkg: yamltemplate
