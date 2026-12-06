@@ -567,3 +567,12 @@
     - pkg: shsprintf
     - pkg: shtemplate
     - pkg: yamltemplate
+- repo: google/differential-privacy
+  skip: true # Go code is in the go/ module
+  subdirs:
+    - pkg: go/checks
+    - pkg: go/dpagg
+      skip: ^TestNewPreAggSelectPartition$ # expects Go's math.Log(3), which is 1 ulp off
+    - pkg: go/noise
+    - pkg: go/rand
+    - pkg: go/stattestutils
