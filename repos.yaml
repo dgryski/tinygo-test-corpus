@@ -601,3 +601,4 @@
   skip: true # no Go files in root
   subdirs:
     - pkg: query
+- repo: google/go-dap
