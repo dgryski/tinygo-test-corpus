@@ -576,3 +576,6 @@
     - pkg: go/noise
     - pkg: go/rand
     - pkg: go/stattestutils
+- repo: google/gonids
+  subdirs:
+    - pkg: cmd/rulefmt
