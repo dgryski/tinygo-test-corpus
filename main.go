@@ -173,7 +173,7 @@ func main() {
 		repoBase := filepath.Join(corpusDir, repo.Repo)
 		goos.Chdir(repoBase)
 
-		if _, err := goos.Stat("go.mod"); err != nil {
+		if _, err := goos.Stat("go.mod"); err != nil && !allInNestedModules(repoBase, repo) {
 			log.Printf("creating %s/go.mod: running `go mod init`\n", repoBase)
 			goos.Run("go", "mod", "init", fmt.Sprintf("%s/%s", host, repo.Repo))
 			goos.Run("go", "get", "-t", ".")
@@ -293,4 +293,25 @@ func loadRepos(f string) ([]T, error) {
 	}
 
 	return repos, nil
+}
+
+// allInNestedModules reports whether the repo root is skipped and every
+// subdir lives in a module of its own below the root.
+func allInNestedModules(repoBase string, repo T) bool {
+	if repo.Skip != "true" || len(repo.Subdirs) == 0 {
+		return false
+	}
+	for _, sd := range repo.Subdirs {
+		found := false
+		for d := filepath.Join(repoBase, sd.Pkg); d != repoBase && len(d) > len(repoBase); d = filepath.Dir(d) {
+			if _, err := os.Stat(filepath.Join(d, "go.mod")); err == nil {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
 }
