@@ -490,8 +490,12 @@
   skip: true # root has no tests
   tags: safe
   stacksize: 64MB
+  stacksizewasi: 16MB
+  target:
+    wasip1: targets/wasip1-wasmstack.json
   subdirs:
     - pkg: analysis
+      skipwasi: ^(TestLoadWorkspaceMacrosContextBoundsEvaluation|TestReloadFileMacrosBoundsEvaluation)$ # literal overflows 32-bit int
       skip: ^(TestExpandMacroPanicIsCounted|TestConfigForFile_FilePackages|TestResolverExpansionParity|TestRepoResolverParity)$
     - pkg: analysis/perf
       skip: ^(TestAnalyzeFiles_Basic|TestAnalyzeFiles_Recursive|TestAnalyzeFiles_Suppressed|TestAnalyzeFiles_MultiFile)$
@@ -503,6 +507,7 @@
     - pkg: diagnostic
     - pkg: elpstag
     - pkg: elpstest
+      skipwasi: ^TestTestHelperFilesSkipsDirsAndEmptyPrefix$ # symlink is not permitted on wasip1
       skip: ^(TestForkCheckMutableMapBackingOverridesNativeApproval|TestForkCheckRejectsSharedMarkerPointer|TestRunnerReportsSetupAndTeardownErrors|TestForkCheckRejectsSharedRequestNative)$
     - pkg: elpstest/oracle
       skip: ^TestSame$ # nil pointer dereference
@@ -524,6 +529,7 @@
     - pkg: internal/funraw
     - pkg: internal/fuzzfp
     - pkg: internal/fuzzgen
+      skipwasi: ^TestGeneratedProgramsAlwaysParse$ # literal overflows 32-bit int
     - pkg: internal/fuzzseed
       skip: ^TestLispSourcesFound$
     - pkg: internal/fuzzval
@@ -536,6 +542,7 @@
     # - pkg: internal/rootlibrary # undefined: os.Root
     - pkg: internal/testdeadline
       skip: ^(TestWatchReportsHeapGrowth|TestRunChildKillsASpin|TestGuardKillsASpin)$ # hangs or spin detection fails
+      skipwasi: true # cooperative scheduler cannot preempt the spinning goroutine
     - pkg: internal/testforms
     # - pkg: internal/vetpolicy # needs abi.Map support
     - pkg: lint
@@ -544,29 +551,37 @@
       skip: ^(TestTemplatePublicationAllocationBudget|TestTemplateForkEscapedLeafDoesNotRetainVM)$
     - pkg: lisp/lisplib/libbase64
     - pkg: lisp/lisplib/libelpspath
+      stacksizewasi: 12MB # 8MB overflows, 16MB runs out of the 2 GiB wasm heap with parallel tests
+      skipwasi: ^TestIterBudget # runs out of memory, 3.1 GB on native TinyGo against 0.4 GB with Go
       skip: ^(TestCyclicValueDoesNotKillTheProcess|TestCycleGuardAllocationCost|TestCopyMapWideAllocations|TestCopyGuardAllocations|TestRangePathNilAllocations|TestValidatorAllocationsDoNotScaleWithMaps|TestPathValueDepth|TestValueWalkerGoldens)$
     - pkg: lisp/lisplib/libgolang
     - pkg: lisp/lisplib/libhelp
     - pkg: lisp/lisplib/libjson
+      skipwasi: true # integer range errors on 32-bit int
       skip: ^(TestEncodeDoesNotAllocateForCycleTracking|TestNativeTextMarshalerMatchesEncodingJSON|TestJSONValueDepth|TestJSONValueDepthRaisedLimit|TestValueWalkerPlainBytesGolden|TestNativeNilPointerBehindMarshaler|TestNativeNilPointerBehindMarshalerInLisp|TestTypedDocExamples|TestDurableClosureFramesReservedCumulatively)$|Depth # hangs, crashes or runs out of memory
     - pkg: lisp/lisplib/libjson/typedgolden
     - pkg: lisp/lisplib/libmath
     - pkg: lisp/lisplib/libregexp
     - pkg: lisp/lisplib/libschema
+      skipwasi: ^TestSchemaNumericBoundsMatchCoreComparisons$ # literal overflows 32-bit int
       skip: ^(TestCombinatorsPropagateErrorsThatAreNotTypeFailures|TestDeepValidatorRaisesEvalNestingExceeded)$
     - pkg: lisp/lisplib/libstring
     - pkg: lisp/lisplib/libtesting
       skip: ^TestSharedSuiteConcurrentDefinition$
     - pkg: lisp/lisplib/libtime
+      skipwasi: ^(TestTimeFromKeepsTheExtremeDurations|TestDurableTimeCodecs)$ # needs 64-bit int
       skip: ^TestOwnedTimeInitializesLocalBeforeCapture$
     - pkg: lisp/x/debugger
+      stacksizewasi: 4MB # 16MB stacks run out of memory with parallel tests
       skip: ^TestFormatValueGraphDeadline$
     - pkg: lisp/x/debugger/dapserver
       skip: ^TestServeTCPLoop_MultipleConnections$
     # - pkg: lisp/x/debugger/debugrepl # undefined: os.Root
     - pkg: lisp/x/profiler
+      skipwasi: ^TestNewPprofAnnotator$ # cpu profiling is not supported on wasi
     # - pkg: lsp # tls.Conn has no VerifyHostname
     - pkg: lval
+      skipwasi: true # test constants overflow 32-bit int
     # - pkg: mcpserver # needs abi.Map support
     - pkg: minifier
     - pkg: parser
@@ -574,6 +589,7 @@
     - pkg: parser/rdparser
       skip: ^TestRepoSourcesHaveNoSyntheticLocations$
     - pkg: parser/token
+      skipwasi: ^TestLocationSize$ # checks 64-bit struct size
     # - pkg: repl # undefined: os.Root
 - repo: google/safehtml
   subdirs:
@@ -607,14 +623,19 @@
     - pkg: ast
     - pkg: builtin
     - pkg: engine
+      skipwasi: true # factstore constant overflows 32-bit int
     - pkg: examples
+      skipwasi: true # factstore constant overflows 32-bit int
     - pkg: factstore
+      skipwasi: true # factstore constant overflows 32-bit int
     - pkg: functional
     - pkg: interpreter
+      skipwasi: true # factstore constant overflows 32-bit int
     - pkg: json2struct
     - pkg: packages
     - pkg: parse
     - pkg: provenance
+      skipwasi: true # factstore constant overflows 32-bit int
     - pkg: rewrite
     - pkg: symbols
     - pkg: unionfind
@@ -632,26 +653,31 @@
     - pkg: checker
     - pkg: common
     - pkg: common/ast
+      stacksize: 1MB # overflows the default stack
     - pkg: common/containers
     - pkg: common/cost
+      skipwasi: ^TestTracker_EvalUnaryBinaryAllocs$ # checks allocation counts
     - pkg: common/decls
     - pkg: common/env
     - pkg: common/runes
     - pkg: common/stdlib
     - pkg: common/stdlib/bindings
     - pkg: common/types
+      skipwasi: true # test constants overflow 32-bit int
       skip: TestMapEdgeCasesRemainingCoverage/valToQualifyAny_with_qualifyRawVal_==_true # https://github.com/cel-expr/cel-go/issues/1700
     - pkg: common/types/pb
     - pkg: conformance
     # - pkg: conformance/policy # needs Bazel runfiles
     - pkg: examples
     - pkg: ext
+      skipwasi: true # TestListsCosts uses math.MaxUint, 32-bit on wasm, and the package checks that every cost test ran
       skip: ^TestBlockSlotZeroAllocs$ # checks allocation counts
     - pkg: ext/security/hmac
     - pkg: ext/security/jwt
     - pkg: fuzzing
     - pkg: internal/typedef
     - pkg: interpreter
+      skipwasi: ^(TestComprehensionSlotAllocations|TestComprehensionStepElisionAllocations)$ # checks allocation counts
     - pkg: parser
     - pkg: policy
     - pkg: repl
