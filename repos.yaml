@@ -71,6 +71,9 @@
 - repo: dgryski/go-zlatlong
 - repo: dgryski/go-postings
   tags: purego noasm
+- repo: dgryski/go-huff
+- repo: dgryski/go-simstore
+- repo: dgryski/go-bitstream
 - repo: golang/crypto
   skip: true
   tags: purego noasm
