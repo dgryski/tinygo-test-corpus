@@ -1,0 +1,4 @@
+{
+	"inherits": ["wasip1"],
+	"emulator": "wasmtime run -W max-wasm-stack=268435456 {}"
+}

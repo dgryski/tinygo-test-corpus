@@ -39,6 +39,11 @@ func main() {
 
 	flag.Parse()
 
+	configDir := "."
+	if abs, err := filepath.Abs(*configYaml); err == nil {
+		configDir = filepath.Dir(abs)
+	}
+
 	repos, err := loadRepos(*configYaml)
 	if err != nil {
 		log.Fatalf("unable to load repo configuration: %v", err)
@@ -202,7 +207,7 @@ func main() {
 			if subdir.Pkg != repo.Repo {
 				goos.Chdir(subdir.Pkg)
 			}
-			cmd := []string{"test", "-target=" + target, "-gc=" + *gc, "-tags=" + tags}
+			cmd := []string{"test", "-target=" + repo.targetFor(target, configDir), "-gc=" + *gc, "-tags=" + tags}
 			if len(extraOpts) != 0 {
 				cmd = append(cmd, extraOpts...)
 			}
@@ -213,6 +218,14 @@ func main() {
 			}
 			if subdir.Stacksize != "" {
 				stacksize = subdir.Stacksize
+			}
+			if *wasip1 || *wasip2 || *wasip3 {
+				if repo.StacksizeWASI != "" {
+					stacksize = repo.StacksizeWASI
+				}
+				if subdir.StacksizeWASI != "" {
+					stacksize = subdir.StacksizeWASI
+				}
 			}
 			if stacksize != "" {
 				cmd = append(cmd, "-stack-size="+stacksize)
@@ -270,13 +283,32 @@ type T struct {
 	SkipWASI  string
 	Skip      string
 	Stacksize string
+	// StacksizeWASI overrides Stacksize when running on WASI.
+	StacksizeWASI string
+	// Target maps a built-in target name such as wasip1 to a custom target
+	// file. The file is used when the running target has that name. Relative
+	// paths are resolved against the directory of the config file.
+	Target map[string]string
+}
+
+// targetFor returns the target to pass to the compiler for this repo.
+func (t T) targetFor(target, configDir string) string {
+	file, ok := t.Target[target]
+	if !ok || file == "" {
+		return target
+	}
+	if !filepath.IsAbs(file) {
+		file = filepath.Join(configDir, file)
+	}
+	return file
 }
 
 type Subdir struct {
-	Pkg       string
-	SkipWASI  string
-	Skip      string
-	Stacksize string
+	Pkg           string
+	SkipWASI      string
+	Skip          string
+	Stacksize     string
+	StacksizeWASI string
 }
 
 func loadRepos(f string) ([]T, error) {
