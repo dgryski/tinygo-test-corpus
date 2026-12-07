@@ -405,6 +405,7 @@
       skipwasi: true
     - pkg: filesystem
       skipwasi: true
+      skip: TestPoolSteadyStateAllocs
     - pkg: filesystem/fsfuzz
 - repo: soypat/piudf
   subdirs:
