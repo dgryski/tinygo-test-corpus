@@ -36,6 +36,7 @@ func main() {
 	noUpdate := flag.Bool("no-update", false, "don't update repos")
 	buildOnly := flag.Bool("build", false, "only compile the test binaries (tinygo test -c), don't run them")
 	compileOpts := flag.String("compile-opts", "", "extra compilation options for the compiler")
+	noClean := flag.Bool("no-clean", false, "don't run tinygo clean before testing")
 
 	flag.Parse()
 
@@ -164,7 +165,9 @@ func main() {
 	// Workspace setup and cleanup.
 	goos := newCommander(*parallelism)
 	goos.onStart = onStart
-	goos.Run(*compiler, "clean")
+	if !*noClean {
+		goos.Run(*compiler, "clean")
+	}
 
 	goos.Mkdir(corpusFolderName, dirMode) // force directory creation if not exist.
 	_, err = goos.Stat(corpusFolderName)
