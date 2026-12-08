@@ -168,7 +168,7 @@ func main() {
 
 	// Commence testing logic.
 	for _, repo := range repos {
-		if wasi && repo.SkipWASI == "true" && len(repo.Subdirs) == 0 {
+		if wasi && repo.skipAllWASI() {
 			log.Printf("skipping non-wasi package %v", repo.Repo)
 			continue
 		}
@@ -285,6 +285,13 @@ type T struct {
 	// file. The file is used when the running target has that name. Relative
 	// paths are resolved against the directory of the config file.
 	Target map[string]string
+	// SkipWASIAll skips the root and all subdirs on WASI.
+	SkipWASIAll bool
+}
+
+// skipAllWASI reports whether no package of this repo runs on WASI.
+func (t T) skipAllWASI() bool {
+	return t.SkipWASIAll || (t.SkipWASI == "true" && len(t.Subdirs) == 0)
 }
 
 // targetFor returns the target to pass to the compiler for this repo.
@@ -310,7 +317,7 @@ func (t T) dirs() []Subdir {
 
 // packages returns the names of the packages that will be tested.
 func (t T) packages(wasi bool) []string {
-	if wasi && t.SkipWASI == "true" && len(t.Subdirs) == 0 {
+	if wasi && t.skipAllWASI() {
 		return nil
 	}
 	var pkgs []string
