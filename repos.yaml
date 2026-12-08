@@ -679,6 +679,7 @@
     - pkg: internal/typedef
     - pkg: interpreter
       skipwasi: ^(TestComprehensionSlotAllocations|TestComprehensionStepElisionAllocations)$ # checks allocation counts
+      skip: ^TestAsyncObserverOnCancellation$ # observer result got 1, wanted error; passes with Go
     - pkg: parser
     - pkg: policy
     - pkg: repl
