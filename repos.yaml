@@ -605,6 +605,7 @@
     - pkg: shtemplate
     - pkg: yamltemplate
 - repo: google/differential-privacy
+  skipwasiall: true # math.MinInt64 overflows 32-bit int
   skip: true # Go code is in the go/ module
   subdirs:
     - pkg: go/checks
