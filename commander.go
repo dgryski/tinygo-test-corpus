@@ -21,6 +21,8 @@ type job struct {
 	verbose bool
 	// tag identifies the module the job belongs to.
 	tag string
+	// pkg names the package a test job runs, empty for other jobs.
+	pkg string
 }
 
 // result is the outcome of a finished job.

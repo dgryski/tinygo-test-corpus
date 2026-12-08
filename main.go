@@ -49,7 +49,7 @@ func main() {
 		log.Fatalf("unable to load repo configuration: %v", err)
 	}
 
-	var countSubdir, countRepo, countNoTests, failures, pending int
+	var countSubdir, countRepo, countNoTests, failures, pending, countFinished int
 	defer func() {
 		log.Printf("Finished!\n%d/%d repos tested\n%d passed subdir tests\n", countRepo, len(repos), countSubdir)
 	}()
@@ -69,6 +69,11 @@ func main() {
 			filtered = append(filtered, repo)
 		}
 		repos = filtered
+	}
+	wasi := *wasip1 || *wasip2 || *wasip3
+	var totalPkgs int
+	for _, repo := range repos {
+		totalPkgs += len(repo.packages(wasi))
 	}
 
 	var buildDir string
@@ -103,26 +108,23 @@ func main() {
 	}
 	modules := make(map[string]*moduleState)
 
-	finishModule := func(repo string) {
-		countRepo++
-		log.Printf("finished module %d/%d %s", countRepo, len(repos), repo)
-	}
-
 	// Called from worker goroutines, so guarded by a mutex.
 	var startMu sync.Mutex
-	startedModules := make(map[string]bool)
+	var countStarted int
 	onStart := func(j job) {
-		startMu.Lock()
-		defer startMu.Unlock()
-		if startedModules[j.tag] {
+		if j.pkg == "" {
 			return
 		}
-		startedModules[j.tag] = true
-		log.Printf("starting module %d/%d %s", len(startedModules), len(repos), j.tag)
+		startMu.Lock()
+		defer startMu.Unlock()
+		countStarted++
+		log.Printf("starting package %d/%d %s", countStarted, totalPkgs, j.pkg)
 	}
 
 	onResult := func(r result) {
 		pending--
+		countFinished++
+		log.Printf("finished package %d/%d %s", countFinished, totalPkgs, r.job.pkg)
 		if r.err != nil && noTestFiles(r.output) {
 			// Nothing to test in this package. Not a failure.
 			countNoTests++
@@ -142,7 +144,7 @@ func main() {
 		m := modules[r.job.tag]
 		m.outstanding--
 		if m.outstanding == 0 && m.queued {
-			finishModule(r.job.tag)
+			countRepo++
 		}
 	}
 
@@ -166,7 +168,7 @@ func main() {
 
 	// Commence testing logic.
 	for _, repo := range repos {
-		if (*wasip1 || *wasip2 || *wasip3) && repo.SkipWASI == "true" && len(repo.Subdirs) == 0 {
+		if wasi && repo.SkipWASI == "true" && len(repo.Subdirs) == 0 {
 			log.Printf("skipping non-wasi package %v", repo.Repo)
 			continue
 		}
@@ -191,16 +193,8 @@ func main() {
 		state := &moduleState{}
 		modules[repo.Repo] = state
 
-		var dirs []Subdir
-		if repo.Skip != "true" {
-			dirs = append(dirs, Subdir{Pkg: repo.Repo, Skip: repo.Skip, SkipWASI: repo.SkipWASI})
-		}
-		if len(repo.Subdirs) > 0 {
-			dirs = append(dirs, repo.Subdirs...)
-		}
-
-		for _, subdir := range dirs {
-			if (*wasip1 || *wasip2 || *wasip3) && subdir.SkipWASI == "true" {
+		for _, subdir := range repo.dirs() {
+			if wasi && subdir.SkipWASI == "true" {
 				log.Printf("skipping non-wasi package %v/%v", repo.Repo, subdir.Pkg)
 				continue
 			}
@@ -252,12 +246,14 @@ func main() {
 			}
 			state.outstanding++
 			pending++
-			goos.Submit(goos.Job(repo.Repo, !*keepGoing, *verbose, *compiler, cmd...), onResult)
+			j := goos.Job(repo.Repo, !*keepGoing, *verbose, *compiler, cmd...)
+			j.pkg = repo.pkgName(subdir)
+			goos.Submit(j, onResult)
 			goos.Chdir(repoBase)
 		}
 		state.queued = true
 		if state.outstanding == 0 {
-			finishModule(repo.Repo)
+			countRepo++
 		}
 	}
 	goos.Drain(pending, onResult)
@@ -301,6 +297,37 @@ func (t T) targetFor(target, configDir string) string {
 		file = filepath.Join(configDir, file)
 	}
 	return file
+}
+
+// dirs returns the root package, unless skipped, followed by the subdirs.
+func (t T) dirs() []Subdir {
+	var dirs []Subdir
+	if t.Skip != "true" {
+		dirs = append(dirs, Subdir{Pkg: t.Repo, Skip: t.Skip, SkipWASI: t.SkipWASI})
+	}
+	return append(dirs, t.Subdirs...)
+}
+
+// packages returns the names of the packages that will be tested.
+func (t T) packages(wasi bool) []string {
+	if wasi && t.SkipWASI == "true" && len(t.Subdirs) == 0 {
+		return nil
+	}
+	var pkgs []string
+	for _, sd := range t.dirs() {
+		if wasi && sd.SkipWASI == "true" {
+			continue
+		}
+		pkgs = append(pkgs, t.pkgName(sd))
+	}
+	return pkgs
+}
+
+func (t T) pkgName(sd Subdir) string {
+	if sd.Pkg == t.Repo {
+		return t.Repo
+	}
+	return t.Repo + "/" + sd.Pkg
 }
 
 type Subdir struct {
