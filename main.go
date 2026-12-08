@@ -24,7 +24,7 @@ const (
 func main() {
 	configYaml := flag.String("config", "repos.yaml", "yaml of repositories to run")
 	compiler := flag.String("compiler", "tinygo", "use this go compiler")
-	runPattern := flag.String("run", "", "compiler will run on all repo names matching this pattern (regexp)")
+	runPattern := flag.String("run", "", "run repos or packages (org/repo/subdir) whose name matches this regexp")
 	parallelism := flag.Int("parallel", 2, "max number of goroutines running compiler at any time")
 	wasip1 := flag.Bool("wasip1", false, "run tests on wasip1")
 	wasip2 := flag.Bool("wasip2", false, "run tests on wasip2")
@@ -63,9 +63,22 @@ func main() {
 		// pre-filter the repos list so the progress indicator is correct
 		var filtered []T
 		for _, repo := range repos {
-			if !re.MatchString(repo.Repo) {
+			if re.MatchString(repo.Repo) {
+				filtered = append(filtered, repo)
 				continue
 			}
+			// Keep only the subdirs whose package name matches.
+			var subdirs []Subdir
+			for _, sd := range repo.Subdirs {
+				if re.MatchString(repo.pkgName(sd)) {
+					subdirs = append(subdirs, sd)
+				}
+			}
+			if len(subdirs) == 0 {
+				continue
+			}
+			repo.Skip = "true"
+			repo.Subdirs = subdirs
 			filtered = append(filtered, repo)
 		}
 		repos = filtered
