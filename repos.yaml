@@ -694,3 +694,41 @@
       skip: TestPortableEdgeMalformedFixtures|TestPortableSerializationMatchesCRoaring|TestPortableFixtureWithRunAndBitsetContainers # needs runtime.Caller
     - pkg: BitSliceIndexing
 - repo: honeycombio/urlshaper
+- repo: apache/datasketches-go
+  tags: safe
+  subdirs:
+    - pkg: common
+    - pkg: common/quantiles
+    - pkg: count
+      skip: Compat
+    - pkg: cpc
+      skip: Compat
+      skipwasi: true # 0xFFFF_FFFF overflows int
+    - pkg: examples
+      skipwasi: true # imports cpc
+    - pkg: filters
+      skip: Compat
+      skipwasi: ^TestInvalidConstructorArguments$ # maxBits overflows int, make panics
+    - pkg: frequencies
+      skip: Compat
+    - pkg: hll
+      skip: Compat
+    - pkg: internal
+    - pkg: internal/binomialbounds
+    - pkg: internal/binomialproportionsbounds
+    - pkg: internal/fdlibm
+    - pkg: internal/quantiles
+    - pkg: kll
+      skip: Compat
+    - pkg: req
+      skip: Compat
+      skipwasi: ^TestDecodeRejectsInconsistentCompactors/item_count_beyond_the_input$ # int(count) is negative, make panics
+    - pkg: sampling
+      skip: Compat
+      skipwasi: true # maxItemsSeen overflows int
+    - pkg: tdigest
+      skip: Compat
+    - pkg: theta
+      skip: Compat
+    - pkg: tuple
+      skip: Compat|GoSnapshots # needs make generate-go-snapshots
