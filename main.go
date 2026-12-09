@@ -32,7 +32,7 @@ func main() {
 	wizer := flag.Bool("wizer", false, "run wizer on wasi output")
 	gc := flag.String("gc", "precise", "use this garbage collector")
 	keepGoing := flag.Bool("k", false, "keep going after a failed test, logging all failures at the end")
-	verbose := flag.Bool("v", false, "print verbose output")
+	verbose := flag.Bool("v", false, "print verbose output and pass -v to tinygo test")
 	noUpdate := flag.Bool("no-update", false, "don't update repos")
 	buildOnly := flag.Bool("build", false, "only compile the test binaries (tinygo test -c), don't run them")
 	compileOpts := flag.String("compile-opts", "", "extra compilation options for the compiler")
@@ -250,6 +250,9 @@ func main() {
 			}
 			if len(skips) > 0 {
 				cmd = append(cmd, "-skip="+strings.Join(skips, "|"))
+			}
+			if *verbose {
+				cmd = append(cmd, "-v")
 			}
 			if *wizer {
 				cmd = append(cmd, "-wizer-init")
