@@ -74,6 +74,11 @@
 - repo: dgryski/go-huff
 - repo: dgryski/go-simstore
 - repo: dgryski/go-bitstream
+- repo: dgryski/go-topk
+- repo: dgryski/go-lttb
+- repo: dgryski/go-qselect
+- repo: dgryski/go-onlinestats
+- repo: dgryski/go-rendezvous
 - repo: golang/crypto
   skip: true
   tags: purego noasm
