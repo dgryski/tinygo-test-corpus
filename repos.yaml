@@ -318,9 +318,6 @@
      - pkg: cipher
      - pkg: cryptosigner
      - pkg: fuzz
-     - pkg: json
-       stacksize: 2MB
-       skip: TestHTTPDecoding
      - pkg: jwt
      - pkg: testutils/assert
      - pkg: testutils/require
