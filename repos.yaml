@@ -79,6 +79,8 @@
 - repo: dgryski/go-qselect
 - repo: dgryski/go-onlinestats
 - repo: dgryski/go-rendezvous
+- repo: dgryski/go-gimli
+- repo: dgryski/go-ascon
 - repo: golang/crypto
   skip: true
   tags: purego noasm
@@ -189,8 +191,6 @@
 - repo: cespare/xxhash
   skip: TestAllocs
   tags: appengine
-- repo: gonum/gonum
-  tags: noasm
 - repo: gonum/gonum
   tags: noasm appengine
   subdirs:
@@ -737,3 +737,39 @@
       skip: Compat
     - pkg: tuple
       skip: Compat|GoSnapshots # needs make generate-go-snapshots
+- repo: lestrrat-go/jwx
+  tags: safe
+  subdirs:
+    - pkg: cert
+    - pkg: internal/base64
+    - pkg: internal/jose
+      skipwasi: TestRunJoseCommandStderr # needs exec
+    - pkg: internal/json
+    - pkg: internal/keyconv
+    - pkg: internal/pool
+    - pkg: jwa
+    - pkg: jwe
+      skipwasi: TestGHSA_7f9x_gw85_8grf # expects preemption of a long PBES2 loop
+    - pkg: jwe/internal/aescbc
+    - pkg: jwe/internal/cipher
+    - pkg: jwe/internal/concatkdf
+    - pkg: jwe/jwebb
+    - pkg: jwk
+      skip: TestGH567 # httptest needs Netdev
+    - pkg: jwk/ecdsa
+    - pkg: jwk/jwkbb
+    - pkg: jwk/jwkunsafe
+    # - pkg: jws # needs httptest.NewTLSServer
+    - pkg: jws/internal/jwsbb
+    - pkg: jws/jwsbb
+    # - pkg: jwt # needs httptest.NewTLSServer
+    - pkg: jwt/internal/types
+    - pkg: jwt/openid
+- repo: davecheney/corewar
+  skip: true # no Go files in root
+  subdirs:
+    - pkg: mars
+    - pkg: redcode
+    - pkg: ui
+      skip: TestFrameDoesNotAllocate
+    - pkg: warriors
