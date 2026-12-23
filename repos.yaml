@@ -784,3 +784,67 @@
       skip: ^(TestRunSpawnedCommandExitIsEOF|TestRunCommandAfterDash)$ # pty spawn needs SysProcAttr
       skipwasi: true # creack/pty does not build on wasip1
     - pkg: go/internal/protoload
+- repo: fastly/go-fastly
+  tags: safe
+  skip: true # no Go files in root
+  subdirs:
+    - pkg: fastly
+    - pkg: fastly/airuntimecontrol/v1/key
+    - pkg: fastly/airuntimecontrol/v1/provider
+    - pkg: fastly/airuntimecontrol/v1/providerconnection
+    - pkg: fastly/airuntimecontrol/v1/session
+    - pkg: fastly/airuntimecontrol/v1/usagemetrics
+    - pkg: fastly/apisecurity/operations
+    - pkg: fastly/botmanagement/v1/workspaces
+    - pkg: fastly/botmanagement/v1/workspaces/policy
+    - pkg: fastly/computeacls
+    - pkg: fastly/dns/v1/dnszones
+    - pkg: fastly/dns/v1/tsigkeys
+    - pkg: fastly/domainmanagement/v1/domains
+    - pkg: fastly/domainmanagement/v1/routingconfigs
+    - pkg: fastly/domainmanagement/v1/routingconfigs/draft
+    - pkg: fastly/domainmanagement/v1/routingconfigs/paths
+    - pkg: fastly/domainmanagement/v1/routingconfigs/paths/rules
+    - pkg: fastly/domainmanagement/v1/routingconfigs/versions
+    - pkg: fastly/domainmanagement/v1/tools/status
+    - pkg: fastly/domainmanagement/v1/tools/suggest
+    - pkg: fastly/imageoptimizerdefaultsettings
+    - pkg: fastly/ngwaf/v1/lists
+    - pkg: fastly/ngwaf/v1/rules
+    - pkg: fastly/ngwaf/v1/signals
+    - pkg: fastly/ngwaf/v1/timeseries
+    - pkg: fastly/ngwaf/v1/workspaces
+    - pkg: fastly/ngwaf/v1/workspaces/alerts/datadog
+    - pkg: fastly/ngwaf/v1/workspaces/alerts/jira
+    - pkg: fastly/ngwaf/v1/workspaces/alerts/mailinglist
+    - pkg: fastly/ngwaf/v1/workspaces/alerts/microsoftteams
+    - pkg: fastly/ngwaf/v1/workspaces/alerts/opsgenie
+    - pkg: fastly/ngwaf/v1/workspaces/alerts/pagerduty
+    - pkg: fastly/ngwaf/v1/workspaces/alerts/slack
+    - pkg: fastly/ngwaf/v1/workspaces/alerts/webhook
+    - pkg: fastly/ngwaf/v1/workspaces/events
+    - pkg: fastly/ngwaf/v1/workspaces/redactions
+    - pkg: fastly/ngwaf/v1/workspaces/requests
+    - pkg: fastly/ngwaf/v1/workspaces/thresholds
+    - pkg: fastly/ngwaf/v1/workspaces/timeseries
+    - pkg: fastly/ngwaf/v1/workspaces/virtualpatches
+    - pkg: fastly/notifications/v1/eventmappings
+    - pkg: fastly/notifications/v1/eventmappings/eventtypes
+    - pkg: fastly/notifications/v1/eventmappings/scopetypes
+    - pkg: fastly/objectstorage/accesskeys
+    - pkg: fastly/products/aiaccelerator
+    - pkg: fastly/products/airuntimecontrol
+    - pkg: fastly/products/apidiscovery
+    - pkg: fastly/products/botmanagement
+    - pkg: fastly/products/brotlicompression
+    - pkg: fastly/products/ddosprotection
+    - pkg: fastly/products/domaininspector
+    - pkg: fastly/products/domainresearch
+    - pkg: fastly/products/fanout
+    - pkg: fastly/products/imageoptimizer
+    - pkg: fastly/products/logexplorerinsights
+    - pkg: fastly/products/ngwaf
+    - pkg: fastly/products/objectstorage
+    - pkg: fastly/products/origininspector
+    - pkg: fastly/products/websockets
+    - pkg: internal/serviceproductcore
