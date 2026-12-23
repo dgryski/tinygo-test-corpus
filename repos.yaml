@@ -620,6 +620,7 @@
   subdirs:
     - pkg: cmd/rulefmt
 - repo: google/mangle
+  tags: noasm # klauspost/compress
   skip: true # no Go files in root
   subdirs:
     - pkg: analysis
