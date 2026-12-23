@@ -675,6 +675,7 @@
     # - pkg: conformance/policy # needs Bazel runfiles
     - pkg: examples
     - pkg: ext
+      stacksize: 2MB # TestJSONAdversarialNesting
       skipwasi: true # TestListsCosts uses math.MaxUint, 32-bit on wasm, and the package checks that every cost test ran
       skip: ^TestBlockSlotZeroAllocs$ # checks allocation counts
     - pkg: ext/security/hmac
