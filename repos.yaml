@@ -773,3 +773,14 @@
     - pkg: ui
       skip: TestFrameDoesNotAllocate
     - pkg: warriors
+- repo: google/chasm
+  skip: true # module is in go/
+  subdirs:
+    - pkg: go/chasm
+      skipwasi: ^TestSecretValuesWhileRunning$ # busy loop never yields without preemption
+    - pkg: go/chasm/chasmtest
+    - pkg: go/conformance
+    - pkg: go/internal/cli
+      skip: ^(TestRunSpawnedCommandExitIsEOF|TestRunCommandAfterDash)$ # pty spawn needs SysProcAttr
+      skipwasi: true # creack/pty does not build on wasip1
+    - pkg: go/internal/protoload
