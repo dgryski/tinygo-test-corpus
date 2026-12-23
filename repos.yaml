@@ -404,6 +404,7 @@
     - pkg: boot/mbr
     - pkg: boot/picobin
     - pkg: build/xelf
+      skip: TestAppendStrLongName # checks allocation counts
     - pkg: cmd/picobin
       skipwasi: true
     - pkg: filesystem
