@@ -419,7 +419,7 @@
     - pkg: piulex
       skip: TestEmitterAllocs
 - repo: minio/minlz
-  tags: "pureno noasm"
+  tags: purego noasm
 - repo: mitchellh/mapstructure
 - repo: google/yamlfmt
   tags: safe
