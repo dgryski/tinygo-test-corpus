@@ -295,6 +295,7 @@
 - repo: orsinium-labs/tinymath
 - repo: orsinium-labs/jsony
 - repo: tidwall/gjson
+  stacksize: 8MB # TestDepthPretty nests 10000 levels
 - repo: dchest/siphash
   tags: appengine
 - repo: currantlabs/goheatshrink
