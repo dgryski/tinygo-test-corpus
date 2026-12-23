@@ -36,6 +36,7 @@ func main() {
 	noUpdate := flag.Bool("no-update", false, "don't update repos")
 	buildOnly := flag.Bool("build", false, "only compile the test binaries (tinygo test -c), don't run them")
 	compileOpts := flag.String("compile-opts", "", "extra compilation options for the compiler")
+	extraTags := flag.String("tags", "", "extra build tags for every package, separated by spaces")
 	noClean := flag.Bool("no-clean", false, "don't run tinygo clean before testing")
 
 	flag.Parse()
@@ -204,6 +205,9 @@ func main() {
 		tags := "runtime_asserts"
 		if repo.Tags != "" {
 			tags += " " + repo.Tags
+		}
+		if *extraTags != "" {
+			tags += " " + *extraTags
 		}
 
 		state := &moduleState{}
