@@ -654,7 +654,7 @@
   skip: true # no Go files in root
   subdirs:
     - pkg: cel
-      skip: Depth|^TestCustomRefValInNativeStruct$ # Depth tests crash, native struct is https://github.com/cel-expr/cel-go/issues/1700
+      stacksize: 1MB # TestLoadedAstDepthLimit recurses 300 deep
     - pkg: cel/async
     - pkg: checker
     - pkg: common
@@ -670,7 +670,6 @@
     - pkg: common/stdlib/bindings
     - pkg: common/types
       skipwasi: true # test constants overflow 32-bit int
-      skip: TestMapEdgeCasesRemainingCoverage/valToQualifyAny_with_qualifyRawVal_==_true # https://github.com/cel-expr/cel-go/issues/1700
     - pkg: common/types/pb
     - pkg: conformance
     # - pkg: conformance/policy # needs Bazel runfiles
@@ -688,7 +687,6 @@
     - pkg: parser
     - pkg: policy
     - pkg: repl
-    - pkg: repl/parser
     - pkg: test/bench
     - pkg: tools/celtest
     - pkg: tools/compiler
