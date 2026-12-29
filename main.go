@@ -189,6 +189,10 @@ func main() {
 			log.Printf("skipping non-wasi package %v", repo.Repo)
 			continue
 		}
+		dirs := repo.dirs()
+		if len(dirs) == 0 {
+			continue
+		}
 
 		goos.Chdir(corpusDir)
 		if !*noUpdate {
@@ -213,7 +217,7 @@ func main() {
 		state := &moduleState{}
 		modules[repo.Repo] = state
 
-		for _, subdir := range repo.dirs() {
+		for _, subdir := range dirs {
 			if wasi && subdir.SkipWASI == "true" {
 				log.Printf("skipping non-wasi package %v/%v", repo.Repo, subdir.Pkg)
 				continue
@@ -329,13 +333,18 @@ func (t T) targetFor(target, configDir string) string {
 	return file
 }
 
-// dirs returns the root package, unless skipped, followed by the subdirs.
+// dirs returns the enabled root package and subdirectories.
 func (t T) dirs() []Subdir {
 	var dirs []Subdir
 	if t.Skip != "true" {
 		dirs = append(dirs, Subdir{Pkg: t.Repo, Skip: t.Skip, SkipWASI: t.SkipWASI})
 	}
-	return append(dirs, t.Subdirs...)
+	for _, subdir := range t.Subdirs {
+		if subdir.SkipIssue == 0 {
+			dirs = append(dirs, subdir)
+		}
+	}
+	return dirs
 }
 
 // packages returns the names of the packages that will be tested.
@@ -361,9 +370,11 @@ func (t T) pkgName(sd Subdir) string {
 }
 
 type Subdir struct {
-	Pkg           string
-	SkipWASI      string
-	Skip          string
+	Pkg      string
+	SkipWASI string
+	Skip     string
+	// SkipIssue identifies the TinyGo issue blocking this package.
+	SkipIssue     int
 	Stacksize     string
 	StacksizeWASI string
 }
@@ -387,10 +398,11 @@ func loadRepos(f string) ([]T, error) {
 // allInNestedModules reports whether the repo root is skipped and every
 // subdir lives in a module of its own below the root.
 func allInNestedModules(repoBase string, repo T) bool {
-	if repo.Skip != "true" || len(repo.Subdirs) == 0 {
+	dirs := repo.dirs()
+	if repo.Skip != "true" || len(dirs) == 0 {
 		return false
 	}
-	for _, sd := range repo.Subdirs {
+	for _, sd := range dirs {
 		found := false
 		for d := filepath.Join(repoBase, sd.Pkg); d != repoBase && len(d) > len(repoBase); d = filepath.Dir(d) {
 			if _, err := os.Stat(filepath.Join(d, "go.mod")); err == nil {
